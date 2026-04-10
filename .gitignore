@@ -1,0 +1,87 @@
+# =========================
+# Build / compilação
+# =========================
+
+build/
+bin/
+obj/
+out/
+*.o
+*.so
+*.a
+*.out
+*.exe
+*.dll
+
+# CMake
+
+CMakeFiles/
+CMakeCache.txt
+cmake-build-*/
+compile_commands.json
+
+# =========================
+# Debug / profiling
+# =========================
+
+*.log
+*.trace
+*.prof
+*.gmon
+
+# =========================
+# VS Code
+# =========================
+
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# =========================
+# Sistema operacional
+# =========================
+
+.DS_Store
+Thumbs.db
+
+# Linux
+
+*~
+*.swp
+
+# =========================
+# Dependências locais
+# =========================
+
+libs/
+third_party/
+
+# (caso compile SDL2 localmente)
+
+SDL2/
+SDL2-*/
+
+# =========================
+# Assets temporários
+# =========================
+
+assets/tmp/
+assets/cache/
+
+# =========================
+# Saves / configs locais
+# =========================
+
+config/local.json
+save/
+logs/
+
+# =========================
+# PortMaster / builds
+# =========================
+
+dist/
+release/
+*.zip
+*.tar.gz
