@@ -37,7 +37,7 @@ The main goal is to build a game that runs well on **retro handheld consoles**, 
 
 * Linux-based handheld devices (e.g., RK3326-based systems)
 * Devices compatible with **PortMaster**
-* Target resolution: **640x480** (internally optimized at 320x240)
+* Target resolution: **640x480**
 
 The focus is on performance, responsiveness, and efficiency.
 

@@ -9,6 +9,7 @@
 #include "Projectile.h"
 #include "HUD.h"
 #include "GameState.h"
+#include "RaycastRenderer.h"
 
 class Game {
 public:
@@ -26,23 +27,27 @@ private:
     void playerShoot();
     void renderGameOver();
     void resetGame();
+    void renderSprite(const std::string& spritePath,
+                      float worldX, float worldY, float altitude);
 
-    SDL_Window*   window;
-    SDL_Renderer* renderer;
-    bool          running;
-    std::string   assetsPath;
+    SDL_Window*      window;
+    SDL_Renderer*    renderer;
+    bool             running;
+    std::string      assetsPath;
 
-    Player        player;
-    Camera        camera;
-    TileMap       tileMap;
-    EntityManager entityManager;
-    HUD           hud;
+    Player           player;
+    Camera           camera;
+    TileMap          tileMap;
+    EntityManager    entityManager;
+    HUD              hud;
+    RaycastRenderer  raycast;
+    Camera3D         cam3d;
 
     std::vector<Projectile> playerBullets;
     float    shootCooldown;
     float    shootCooldownMax;
-
-    int       lives;
-    int       score;
+    int      hp;      // vida atual
+    int      maxHp;   // vida máxima
+    int      score;
     GameState state;
 };

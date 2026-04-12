@@ -5,16 +5,19 @@
 enum class ProjectileOwner { Player, Enemy };
 
 struct Projectile {
-    float x, y;        // sempre em coordenadas de TELA
+    float x, y;
     float velX, velY;
+    float altitude;   // altitude atual do projétil
+    float velZ;       // velocidade vertical (sobe/desce)
     int width, height;
     bool active;
     ProjectileOwner owner;
     std::string spritePath;
 
     Projectile(float x, float y, float velX, float velY,
+               float startAlt, float endAlt, float travelTime,
                ProjectileOwner owner, const std::string& spritePath);
 
-    void update(float dt);   // sem cameraY — já é coordenada de tela
-    void render(SDL_Renderer* renderer);  // sem cameraY
+    void update(float dt);
+    void render(SDL_Renderer* renderer);
 };

@@ -38,6 +38,7 @@ add_executable(shmup
     src/Enemy.cpp
     src/EntityManager.cpp
     src/HUD.cpp
+    src/RaycastRenderer.cpp
 )
 
 target_include_directories(shmup PRIVATE

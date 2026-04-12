@@ -1,55 +1,56 @@
 #include "Player.h"
+#include "IsoProjection.h"
 #include "ResourceManager.h"
+#include "TileMap.h"
+#include <cmath>
 
 Player::Player(float startX, float startY, const std::string& path)
-    : x(startX), y(startY),
-      speed(200.0f), width(32), height(32),
-      spritePath(path)
+    : x(startX), y(startY), spritePath(path)
 {}
 
-void Player::update(float dt, const bool* keys, float cameraY) {
+void Player::update(float dt, const bool* keys, float cameraY, float terrainAlt) {
     if (hitCooldown > 0.0f) {
         hitCooldown -= dt;
         if (hitCooldown < 0.0f) hitCooldown = 0.0f;
     }
 
-    if (keys[SDL_SCANCODE_UP]    || keys[SDL_SCANCODE_W]) y -= speed * dt;
-    if (keys[SDL_SCANCODE_DOWN]  || keys[SDL_SCANCODE_S]) y += speed * dt;
-    if (keys[SDL_SCANCODE_LEFT]  || keys[SDL_SCANCODE_A]) x -= speed * dt;
-    if (keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_D]) x += speed * dt;
+    // A/D — gira o helicóptero
+    if (keys[SDL_SCANCODE_A]) angle -= turnSpeed * dt;
+    if (keys[SDL_SCANCODE_D]) angle += turnSpeed * dt;
 
-    if (x < 0)           x = 0;
-    if (x > 640 - width) x = 640 - width;
+    // W/S — avança/recua na direção olhando
+    float dx = std::cos(angle);
+    float dy = std::sin(angle);
 
-    // Mantém o player dentro da tela visível sem arrastá-lo
-    if (y < cameraY)               y = cameraY;
-    if (y > cameraY + 480 - height) y = cameraY + 480 - height;
+    if (keys[SDL_SCANCODE_W]) { x += dx * speed * dt; y += dy * speed * dt; }
+    if (keys[SDL_SCANCODE_S]) { x -= dx * speed * dt; y -= dy * speed * dt; }
+
+    // Q/E — strafe perpendicular
+    float perpX = -std::sin(angle);
+    float perpY =  std::cos(angle);
+
+    if (keys[SDL_SCANCODE_E]) { x += perpX * speed * dt; y += perpY * speed * dt; }
+    if (keys[SDL_SCANCODE_Q]) { x -= perpX * speed * dt; y -= perpY * speed * dt; }
+
+    // Limites do mapa
+    float mapW = TileMap::MAP_COLS * TileMap::TILE_SIZE;
+    float mapH = TileMap::MAP_ROWS * TileMap::TILE_SIZE;
+    if (x < 0)    x = 0;
+    if (x > mapW) x = mapW;
+    if (y < 0)    y = 0;
+    if (y > mapH) y = mapH;
+
+    // Altitude segue o terreno
+    targetAltitude = terrainAlt + 25.0f;
+    float diff = targetAltitude - altitude;
+    altitude += diff * altSmoothSpeed * dt;
 }
 
 void Player::render(SDL_Renderer* renderer, float cameraY) {
-    // Decrementa hitCooldown
-    // (feito aqui por simplicidade — idealmente seria no update)
+    // O render do player agora é feito pelo Game::renderSprite
+    // com worldToScreen — não precisa de lógica aqui
+}
 
-    SDL_Texture* tex = ResourceManager::getTexture(renderer, spritePath);
-
-    SDL_Rect dst = {
-        (int)x,
-        (int)(y - cameraY),
-        width,
-        height
-    };
-
-    if (tex) {
-        if (hitCooldown > 0.0f) {
-            Uint32 ticks = SDL_GetTicks();
-            bool visible = (ticks / 80) % 2 == 0;
-            SDL_SetTextureAlphaMod(tex, visible ? 255 : 0);
-        } else {
-            SDL_SetTextureAlphaMod(tex, 255);
-        }
-        SDL_RenderCopy(renderer, tex, nullptr, &dst);
-    } else {
-        SDL_SetRenderDrawColor(renderer, 0, 255, 100, 255);
-        SDL_RenderFillRect(renderer, &dst);
-    }
+SDL_Rect Player::getGroundRect() const {
+    return { (int)x - width/2, (int)y - height/2, width, height };
 }

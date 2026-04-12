@@ -1,6 +1,7 @@
 #include "EntityManager.h"
 #include <cstdlib>
 #include <algorithm>
+#include "TileMap.h"
 
 EntityManager::EntityManager(const std::string& path)
     : assetsPath(path), lastSpawnY(-300.0f)
@@ -14,21 +15,41 @@ bool EntityManager::checkCollision(const SDL_Rect& a, const SDL_Rect& b) {
 }
 
 void EntityManager::spawnEnemies(float cameraY) {
-    if (cameraY - lastSpawnY < 300.0f) return;
-    lastSpawnY = cameraY;
+    if (!enemies.empty()) return;
 
-    int count = 2 + rand() % 3;
+    struct SpawnZone { float x, y, radius; int count; EnemyType type; };
 
-    for (int i = 0; i < count; i++) {
-        float ex = 96.0f + (rand() % 448);
-        // Spawna na metade superior da tela visível
-        float ey = cameraY + 20.0f + (rand() % 100);
+    std::vector<SpawnZone> zones = {
+        { 320,  400, 100, 3, EnemyType::Tank },
+        { 160,  600, 80,  2, EnemyType::Tank },
+        { 480,  600, 80,  2, EnemyType::Tank },
+        { 320,  800, 120, 4, EnemyType::Tank },
+        { 200,  900, 60,  2, EnemyType::Helicopter },
+        { 440,  900, 60,  2, EnemyType::Helicopter },
+        { 320, 1100, 140, 4, EnemyType::Tank },
+        { 320, 1300, 100, 3, EnemyType::Helicopter },
+        { 160, 1400, 80,  2, EnemyType::Tank },
+        { 480, 1400, 80,  2, EnemyType::Tank },
+    };
 
-        enemies.emplace_back(
-            ex, ey,
-            assetsPath + "enemy_tank.png",
-            assetsPath + "bullet_enemy.png"
-        );
+    for (auto& zone : zones) {
+        for (int i = 0; i < zone.count; i++) {
+            float angle = ((float)(rand() % 628)) / 100.0f;
+            float dist  = (float)(rand() % (int)zone.radius);
+            float ex    = zone.x + std::cos(angle) * dist;
+            float ey    = zone.y + std::sin(angle) * dist;
+
+            // Garante que não cai na água (bordas)
+            if (ex < 96)  ex = 96;
+            if (ex > 512) ex = 512;
+
+            std::string spritePath = (zone.type == EnemyType::Helicopter)
+                ? assetsPath + "enemy_heli.png"
+                : assetsPath + "enemy_tank.png";
+
+            enemies.emplace_back(ex, ey, zone.type, spritePath,
+                                 assetsPath + "bullet_enemy.png");
+        }
     }
 }
 
@@ -51,25 +72,33 @@ void EntityManager::update(float dt, float cameraY, Player& player,
     }
 
     // --- 3) Colisão: bala do player × inimigo ---
-    // Bala está em tela, inimigo está em mundo — converte inimigo para tela
     for (auto& bullet : playerBullets) {
         if (!bullet.active) continue;
 
-        SDL_Rect bRect = { (int)bullet.x, (int)bullet.y,
-                           bullet.width, bullet.height };
+        SDL_Rect bRect = {
+    (int)bullet.x - bullet.width/2,
+    (int)bullet.y - bullet.height/2,
+    bullet.width, bullet.height
+};
 
         for (auto& enemy : enemies) {
             if (!enemy.active || enemy.hitCooldown > 0.0f) continue;
 
-            SDL_Rect eRect = enemy.getScreenRect(cameraY);
+            // Bala do player voa na altitude do player (~60px)
+            // Só acerta inimigos na mesma faixa de altitude (±40px)
+            float playerAlt  = 60.0f;  // altitude média do player
+            float altDiff    = std::abs(playerAlt - enemy.altitude);
+            if (altDiff > 40.0f) continue;  // altitudes incompatíveis
 
+            SDL_Rect eRect = enemy.getScreenRect(cameraY);
             if (checkCollision(bRect, eRect)) {
                 bullet.active = false;
                 enemy.health--;
                 enemy.hitCooldown = 0.5f;
                 if (enemy.health <= 0) {
                     enemy.active = false;
-                    pendingScore += 10;  // +10 por kill
+                    pendingScore += (enemy.type == EnemyType::Helicopter)
+                        ? 20 : 10;  // helicóptero vale mais
                 }
                 break;
             }
@@ -87,8 +116,11 @@ void EntityManager::update(float dt, float cameraY, Player& player,
     for (auto& bullet : enemyBullets) {
         if (!bullet.active) continue;
 
-        SDL_Rect bRect = { (int)bullet.x, (int)bullet.y,
-                           bullet.width, bullet.height };
+        SDL_Rect bRect = {
+    (int)bullet.x - bullet.width/2,
+    (int)bullet.y - bullet.height/2,
+    bullet.width, bullet.height
+};
 
         float dx = bullet.x - player.x;
         float dy = bullet.y - playerScreenY;

@@ -4,8 +4,7 @@
 #include <vector>
 
 enum class TileType { Water = 0, Land = 1, Road = 2 };
-
-struct Tile { TileType type; };
+struct Tile { TileType type; float height; };  // altura do tile
 
 class TileMap {
 public:
@@ -15,9 +14,14 @@ public:
 
     TileMap(const std::string& assetsPath);
     void render(SDL_Renderer* renderer, float cameraY);
+    float getAltitudeAt(float worldX, float worldY) const;
+    TileType getTileAt(float worldX, float worldY) const;
+    float getHeightAt(float worldX, float worldY) const;  // altura do terreno
 
 private:
     std::vector<Tile> tiles;
     std::string assetsPath;
     void generate();
+    float smoothNoise(int x, int y) const;  // noise suave para altura
+    std::vector<float> noiseMap;
 };
