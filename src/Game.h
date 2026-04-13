@@ -46,6 +46,7 @@ private:
     std::vector<Projectile> playerBullets;
     float    shootCooldown;
     float    shootCooldownMax;
+    float camTargetHeight;  // altura alvo da câmera
     int      hp;      // vida atual
     int      maxHp;   // vida máxima
     int      score;

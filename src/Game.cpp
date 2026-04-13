@@ -16,6 +16,7 @@ Game::Game(const std::string& assetsPath)
       tileMap(assetsPath + "sprites/"),
       entityManager(assetsPath + "sprites/"),
       hud(assetsPath + "sprites/"),
+      camTargetHeight(140.0f),
       shootCooldown(0.0f),
       shootCooldownMax(0.2f),
       hp(100), maxHp(100),
@@ -37,7 +38,7 @@ bool Game::init() {
     }
     if (!ResourceManager::init()) return false;
 
-    window = SDL_CreateWindow("SWIV 3D Remake",
+    window = SDL_CreateWindow("Shoot 'em up 3D - Raycasting Demo",
         SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
         SCREEN_W, SCREEN_H,
         SDL_WINDOW_SHOWN);
@@ -95,11 +96,6 @@ void Game::playerShoot() {
     float bx = player.x + std::cos(player.angle) * 20.0f;
     float by = player.y + std::sin(player.angle) * 20.0f;
 
-    std::cout << "[SHOOT] player=(" << player.x << "," << player.y << ")"
-              << " angle=" << player.angle
-              << " bullet=(" << bx << "," << by << ")"
-              << " vel=(" << vx << "," << vy << ")\n";
-
     playerBullets.emplace_back(
         bx, by, vx, vy,
         player.altitude, player.altitude, 1.0f,
@@ -117,12 +113,17 @@ void Game::update(float dt) {
 
     // Câmera segue o player
     camera.y = player.y - 240.0f;  // mantém player no terço inferior
-
+    
     // Game::update — câmera atrás do player (oposto da direção)
     float camDist = 60.0f;  // era 120, agora mais próximo
     cam3d.x = player.x - std::cos(player.angle) * camDist;
     cam3d.y = player.y - std::sin(player.angle) * camDist;
     cam3d.angle = player.angle;
+    
+    // Câmera segue a altitude do player com atraso suave
+    float desiredHeight = 50.0f + player.altitude + tileMap.getHeightAt(player.x, player.y) * 0.5f;
+    camTargetHeight += (desiredHeight - camTargetHeight) * 2.0f * dt;
+    cam3d.height = camTargetHeight;
 
     if (shootCooldown > 0.0f) shootCooldown -= dt;
     if (keys[SDL_SCANCODE_SPACE]) playerShoot();
@@ -169,17 +170,7 @@ void Game::render() {
     int sx, sy; float sc;
     bool visible = raycast.worldToScreen(cam3d, player.x, player.y,
                                           player.altitude, sx, sy, sc);
-    static int logTimer = 0;
-    if (++logTimer > 60) {
-        logTimer = 0;
-        std::cout << "[PLAYER] world=(" << player.x << "," << player.y << ")"
-                  << " angle=" << player.angle
-                  << " cam=(" << cam3d.x << "," << cam3d.y << ")"
-                  << " cam.angle=" << cam3d.angle
-                  << " screen=(" << sx << "," << sy << ")"
-                  << " scale=" << sc
-                  << " visible=" << visible << "\n";
-    }
+    
     // Sprites dos inimigos
     for (auto& enemy : entityManager.enemies) {
         if (!enemy.active) continue;

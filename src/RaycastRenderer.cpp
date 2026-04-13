@@ -156,9 +156,6 @@ bool RaycastRenderer::worldToScreen(const Camera3D& cam,
     static int dbg = 0;
     if (++dbg > 120) {
         dbg = 0;
-        std::cout << "[W2S] camX=" << camX << " camZ=" << camZ
-                  << " sx=" << screenX << " sy=" << screenY
-                  << " scale=" << scale << "\n";
     }
 
     return screenX > -64 && screenX < RES_W + 64 &&
