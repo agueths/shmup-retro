@@ -1,6 +1,6 @@
 # 🎮 SHMUP Project
 
-A personal **shoot 'em up (shmup)** project developed in my spare time, focused on learning, experimentation, and fun.
+A personal **shoot 'em up (shmup)** project developed in my spare time, focused on learning, experimentation, and fun. Strongly inspired by SWIV 3D.
 
 ---
 
@@ -26,7 +26,7 @@ The project is designed with simplicity, performance, and portability in mind:
 * **C++**
 * **SDL2**
 * **CMake**
-* **Pseudo-3D / optimized 2D rendering**
+* **3D rendering**
 * Lightweight architecture for low-spec devices
 
 ---
@@ -47,30 +47,46 @@ The focus is on performance, responsiveness, and efficiency.
 
 This project is evolving continuously, but here are some planned milestones:
 
-### 🔹 Core
+### 🔹 Start Project
 
-* [ ] Main game loop
-* [ ] Input system (controller + keyboard)
-* [ ] Basic rendering (player + background)
-* [ ] Player movement
+* [X] Main game loop
+* [X] Basic Input system
+* [X] Basic rendering (player + background)
+* [X] Player movement
 
-### 🔹 Gameplay
+### 🔹 Basic Gameplay
 
+* [X] Basic enemies
+* [X] Health/damage system
+* [X] Basic HUD
+* [X] Scoring system
 * [ ] Shooting system
-* [ ] Basic enemies
 * [ ] Collision system
-* [ ] Health/damage system
+* [ ] Real 3D
+* [ ] Voxel 3D? (still deciding whether it's necessary or optional.)
+* [ ] Primary Shoots and missiles system
+* [ ] Pickup items
+* [ ] Enemy spawning
 
 ### 🔹 Progression
 
+* [ ] AimLock system
 * [ ] Level/map system
-* [ ] Enemy spawning
-* [ ] Scoring system
-* [ ] Basic HUD
+* [ ] Objectives
+* [ ] Complex enemies
+* [ ] Car (another vehicle)
+* [ ] Follower
+* [ ] Double hp bar
+* [ ] Picking mechanics (in Swiv 3D, when collecting items, the helicopter loses altitude and may even hit the ground)
+* [ ] Multiple missiles (huge progression, if following SWIV 3D, it has simple, homing, napalm, star, nuke...)
+* [ ] Primary Shoot power up
+* [ ] Boss
+* [ ] ...
 
 ### 🔹 Polish
 
 * [ ] Visual effects (explosions, particles)
+* [ ] Better controls (controller + keyboard)
 * [ ] Sound and music
 * [ ] Basic balancing
 
